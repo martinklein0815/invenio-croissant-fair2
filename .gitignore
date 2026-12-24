@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.fair2.json
+!docs/*.fair2.json
+fair2-spec/

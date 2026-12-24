@@ -1,0 +1,443 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "equivalentProperty": "cr:equivalentProperty",
+    "samplingRate": "cr:samplingRate",
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform"
+  },
+  "@type": "sc:Dataset",
+  "@id": "https://doi.org/10.99999/abcd1-23456",
+  "conformsTo": [
+    "http://mlcommons.org/croissant/1.1",
+    "http://mlcommons.org/croissant/RAI/1.0"
+  ],
+  "name": "Fictional soccer teams",
+  "description": "<p>Fictional statistics for 120 teams.</p>",
+  "creator": [
+    {
+      "name": "Carberry, Josiah",
+      "givenName": "Josiah",
+      "familyName": "Carberry",
+      "affiliation": [
+        {
+          "@type": "Organization",
+          "name": "Brown University",
+          "@id": "https://ror.org/05gq02987"
+        }
+      ],
+      "@id": "https://orcid.org/0000-0002-1825-0097",
+      "@type": "Person"
+    },
+    {
+      "name": "Doe, Jane",
+      "givenName": "Jane",
+      "familyName": "Doe",
+      "@type": "Person"
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Example Repository"
+  },
+  "keywords": "sports",
+  "dateCreated": "2026-12-24T10:00:00+00:00",
+  "dateModified": "2026-12-24T18:00:00.123+00:00",
+  "datePublished": "2026-12-01",
+  "version": "1.0.0",
+  "identifier": "https://doi.org/10.99999/abcd1-23456",
+  "temporal": [
+    "2026-01/2026-06"
+  ],
+  "measurementTechnique": "<h3>Generation</h3><p>Teams were generated with a random seed.</p><p><strong>Validation</strong></p><p>Values were range-checked.</p>",
+  "url": "https://repository.example.org/records/abcd1-23456",
+  "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+  "citeAs": "https://doi.org/10.99999/abcd1-23456",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "fictional_soccer_teams.csv",
+      "name": "fictional_soccer_teams.csv",
+      "contentUrl": "https://repository.example.org/api/records/abcd1-23456/files/fictional_soccer_teams.csv/content",
+      "contentSize": "16073 B",
+      "encodingFormat": "text/csv",
+      "md5": "5d41402abc4b2a76b9719d911017c592"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "fictional_soccer_teams",
+      "name": "fictional_soccer_teams",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/row_id",
+          "name": "row_id",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "row_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/team_id",
+          "name": "team_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "team_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/team_name",
+          "name": "team_name",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "team_name"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/city",
+          "name": "city",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "city"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/country",
+          "name": "country",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "country"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/league",
+          "name": "league",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "league"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/founded",
+          "name": "founded",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "founded"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/stadium",
+          "name": "stadium",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "stadium"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/stadium_capacity",
+          "name": "stadium_capacity",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "stadium_capacity"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/head_coach",
+          "name": "head_coach",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "head_coach"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/formation",
+          "name": "formation",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "formation"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/kit_colors",
+          "name": "kit_colors",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "kit_colors"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/season",
+          "name": "season",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "season"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/matches_played",
+          "name": "matches_played",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "matches_played"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/wins",
+          "name": "wins",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "wins"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/draws",
+          "name": "draws",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "draws"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/losses",
+          "name": "losses",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "losses"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/goals_for",
+          "name": "goals_for",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "goals_for"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/goals_against",
+          "name": "goals_against",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "goals_against"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/goal_difference",
+          "name": "goal_difference",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "goal_difference"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/points",
+          "name": "points",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "points"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/avg_attendance",
+          "name": "avg_attendance",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "avg_attendance"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "fictional_soccer_teams/squad_market_value_eur_m",
+          "name": "squad_market_value_eur_m",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "fictional_soccer_teams.csv"
+            },
+            "extract": {
+              "column": "squad_market_value_eur_m"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "rai:dataBiases": "Fictional; no real-world bias.",
+  "rai:dataCollectionTimeframe": [
+    "2026-01",
+    "2026-06"
+  ]
+}

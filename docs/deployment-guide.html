@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploying the Croissant and FAIR² exports on InvenioRDM v14</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1d2430; --muted: #5b6573; --line: #e3e7ed;
+    --code-bg: #f4f6f9; --accent: #1f6f8b; --warn-bg: #fff6e5; --warn-line: #e5a100;
+    --ok-bg: #eaf6ee; --ok-line: #2e8b57; --danger-bg: #fdecec; --danger-line: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181f; --fg: #e4e8ee; --muted: #9aa4b2; --line: #2a313c;
+      --code-bg: #1c222b; --accent: #5bb6d6; --warn-bg: #2b2414; --warn-line: #c98f00;
+      --ok-bg: #15271c; --ok-line: #3aa76d; --danger-bg: #2d1717; --danger-line: #e06b5f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+  nav { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  nav ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  nav li { counter-increment: s; margin: 4px 0; }
+  nav a { color: var(--fg); text-decoration: none; }
+  nav a::before { content: counter(s) ". "; color: var(--muted); }
+  nav a:hover { color: var(--accent); }
+  main { min-width: 0; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; font-size: 13px; }
+  td code { word-break: break-word; overflow-wrap: anywhere; }
+  .note, .warn, .danger, .ok { border-left: 4px solid; border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+  .note { background: var(--code-bg); border-color: var(--accent); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-line); }
+  .danger { background: var(--danger-bg); border-color: var(--danger-line); }
+  .ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .note p, .warn p, .danger p, .ok p { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14.5px; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  ol.steps > li { margin: 8px 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .meta b { color: var(--fg); font-weight: 600; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } }
+  @media print { nav { display: none; } .wrap { display: block; } pre { white-space: pre-wrap; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#compat">Requirements</a></li>
+    <li><a href="#files">Get the files</a></li>
+    <li><a href="#backup">Back up first</a></li>
+    <li><a href="#code">Add the code</a></li>
+    <li><a href="#config">Configure invenio.cfg</a></li>
+    <li><a href="#cf">Initialise custom fields</a></li>
+    <li><a href="#build">Build and restart</a></li>
+    <li><a href="#verify">Verify</a></li>
+    <li><a href="#mapping">How records are mapped</a></li>
+    <li><a href="#compliant">Fully FAIR² compliant records</a></li>
+    <li><a href="#rollback">Rollback</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+    <li><a href="#limits">Known limitations</a></li>
+  </ol>
+</nav>
+<main>
+<h1>Deploying the Croissant and FAIR² exports on InvenioRDM v14</h1>
+<p class="sub">Adds machine-learning-ready metadata exports to an InvenioRDM v14 instance: MLCommons Croissant 1.1 with Responsible AI fields, and FAIR² (fair2.ai) on top of it. No fork of any Invenio package is needed.</p>
+<div class="meta">
+  <span><b>Tested on</b> invenio-app-rdm 14.0.0, invenio-rdm-records 32.2.0</span>
+  <span><b>FAIR² spec</b> v1.7.4</span>
+  <span><b>Croissant</b> 1.1 + RAI 1.0</span>
+  <span><b>Updated</b> 24 December 2026</span>
+</div>
+
+<h2 id="overview">1. Overview</h2>
+<p>The extensions live in your instance's <em>site package</em> (the Python package in <code>site/</code> that every InvenioRDM instance has). They are wired in from <code>invenio.cfg</code>. There are three parts, and each one builds on the one before:</p>
+<table>
+  <tr><th>Part</th><th>What it adds</th><th>Depends on</th></tr>
+  <tr><td><b>Croissant export</b></td><td>A "Croissant" entry in every record's Export menu, an API format and a FAIR Signposting link. Files are described with size and MD5. Columns of CSV, TSV and (optionally) Parquet files are detected automatically as Croissant record sets.</td><td>Redis cache (standard in v14)</td></tr>
+  <tr><td><b>Responsible AI fields</b></td><td>19 optional text fields in four "Responsible AI" sections of the upload form, one per Croissant RAI 1.0 property. They are exported as <code>rai:*</code>.</td><td>Croissant export</td></tr>
+  <tr><td><b>FAIR² export</b></td><td>A "FAIR²" Export entry and API format. It adds the FAIR² vocabulary to the Croissant document: methods, contributor roles (CRO / CRediT), data article, provenance, access tier and embargo.</td><td>Croissant export and RAI fields</td></tr>
+</table>
+<p>After deployment, every published record offers these URLs:</p>
+<table>
+  <tr><th>Format</th><th>Export URL</th><th>API (Accept header on <code>/api/records/&lt;id&gt;</code>)</th></tr>
+  <tr><td>Croissant</td><td><code>/records/&lt;id&gt;/export/croissant</code></td><td><code>application/ld+json;profile="http://mlcommons.org/croissant/1.1"</code></td></tr>
+  <tr><td>FAIR²</td><td><code>/records/&lt;id&gt;/export/fair2</code></td><td><code>application/ld+json;profile="https://fair2.ai/spec"</code></td></tr>
+</table>
+
+<h2 id="compat">2. Requirements</h2>
+<ul>
+  <li>InvenioRDM <b>v14</b> (invenio-app-rdm 14.x, invenio-rdm-records 32.x). The code subclasses the built-in schema.org serializer, so other major versions may need adjustments.</li>
+  <li>A site package (in cookiecutter instances, <code>site/&lt;your_instance&gt;/</code>), installed into the instance's Python environment.</li>
+  <li>Redis configured as the Invenio cache. This is the default. Without a cache, column detection still works, but it re-reads files on every export.</li>
+  <li>Optional: <code>pyarrow</code> in the image, to detect columns of Parquet files. Without it, Parquet files are listed as files but get no record set.</li>
+  <li>Shell access to the host, plus permission to rebuild the image and restart the web and worker containers.</li>
+</ul>
+<div class="note"><p>The extensions read nothing from the network at runtime. The FAIR² JSON-LD context is bundled in <code>fair2/context.py</code>, a copy of <code>context/v1.7.4.jsonld</code> from <a href="https://github.com/fair-squared/fair2-spec">fair-squared/fair2-spec</a> (CC BY 4.0).</p></div>
+
+<h2 id="files">3. Get the files</h2>
+<p>Unpack <code>croissant-fair2-extensions.tar.gz</code>:</p>
+<pre><code>croissant-fair2-extensions/
+├── site/
+│   ├── croissant/
+│   │   ├── __init__.py      # CroissantSchema / CroissantSerializer
+│   │   ├── rai.py           # Responsible AI custom fields + rai_properties()
+│   │   └── recordsets.py    # column detection for CSV / TSV / Parquet
+│   └── fair2/
+│       ├── __init__.py      # Fair2Schema / Fair2Serializer
+│       └── context.py       # bundled FAIR² JSON-LD context v1.7.4
+├── config/
+│   ├── 1-croissant.cfg      # export + API format
+│   ├── 2-croissant-rai.cfg  # custom fields + deposit form sections
+│   └── 3-fair2.cfg          # export + API format
+└── tests/
+    └── test_fair2.py        # offline check against the FAIR² SHACL shapes</code></pre>
+<p>Check the download: <code>sha256sum croissant-fair2-extensions.tar.gz</code> should print <code>030ef999a0d2e8cfb393f34032cf849ff493fe786ff12f2c2690abbf6374885a</code>.</p>
+
+<h2 id="backup">4. Back up first</h2>
+<p>None of the parts change database tables. The RAI part adds fields to the records' OpenSearch mapping (step 7), and that cannot be removed without reindexing. These two rollback points cover everything else:</p>
+<pre><code>cd ~/your-instance                       # the folder with invenio.cfg and the Dockerfile
+docker tag your-instance:latest your-instance:pre-ml-exports
+cp invenio.cfg invenio.cfg.bak-$(date +%Y%m%d)-ml-exports</code></pre>
+
+<h2 id="code">5. Add the code to your site package</h2>
+<p>Copy the two folders into your site package. Below, <code>my_site</code> stands for its import name.</p>
+<pre><code>SITE=site/my_site                       # adjust
+cp -r croissant-fair2-extensions/site/croissant "$SITE/"
+cp -r croissant-fair2-extensions/site/fair2     "$SITE/"
+chmod -R a+rX "$SITE/croissant" "$SITE/fair2"
+python3 -m py_compile "$SITE"/croissant/*.py "$SITE"/fair2/*.py</code></pre>
+<p>The Python code uses only relative imports between its own modules, so it works under any package name. Only the configuration snippets name the package.</p>
+
+<h2 id="config">6. Configure invenio.cfg</h2>
+<p>The snippets use <code>my_site</code> as the package name. Replace it with yours, then append all three to the <b>end</b> of <code>invenio.cfg</code>, in this order:</p>
+<pre><code>cd croissant-fair2-extensions/config
+sed -i 's/my_site/your_package/g' *.cfg      # macOS: sed -i '' ...
+cat 1-croissant.cfg 2-croissant-rai.cfg 3-fair2.cfg &gt;&gt; ~/your-instance/invenio.cfg</code></pre>
+<p>What the snippets do:</p>
+<ul>
+  <li><b>Export menu:</b> they extend <code>APP_RDM_RECORD_EXPORTERS</code> with <code>croissant</code> and <code>fair2</code> entries.</li>
+  <li><b>API formats:</b> they register the two serializers in <code>invenio_rdm_records.resources.config.record_serializers</code>. As a result, the API serves them by content negotiation and FAIR Signposting lists them.</li>
+  <li><b>Responsible AI fields:</b> they add the <code>rai</code> namespace to <code>RDM_NAMESPACES</code>, the 19 fields to <code>RDM_CUSTOM_FIELDS</code>, and the 4 form sections to <code>RDM_CUSTOM_FIELDS_UI</code>.</li>
+</ul>
+<div class="warn">
+  <p><b>Order and merging matter.</b> Every snippet extends earlier values with <code>globals().get(...)</code>, so existing custom fields, namespaces and exporters are kept. If <code>invenio.cfg</code> assigns <code>APP_RDM_RECORD_EXPORTERS</code>, <code>RDM_CUSTOM_FIELDS</code>, <code>RDM_CUSTOM_FIELDS_UI</code> or <code>RDM_NAMESPACES</code> again <em>after</em> these blocks, that assignment overwrites the extensions. That is why the blocks go at the very end.</p>
+</div>
+<h3>Optional: signed-in-only records (FAIR² tier L1)</h3>
+<p>If your instance marks restricted records that every signed-in user may read with a custom field , tell the FAIR² export about it so those records get tier L1 instead of L2:</p>
+<pre><code>FAIR2_SIGNED_IN_FIELD = ("visibility_level", "all")   # (custom field, value)</code></pre>
+<div class="note">
+  <p><b>Keep the space in the API keys.</b> They are written as <code>'application/ld+json; profile="..."'</code>, with a space after the semicolon. Werkzeug normalises incoming Accept headers to that form, and flask-resources compares the strings exactly, so a key without the space answers <code>406 Not Acceptable</code>. Clients may send either form.</p>
+</div>
+
+<h2 id="cf">7. Initialise the custom fields</h2>
+<p>The Responsible AI fields need to be added to the OpenSearch mapping once, after the new configuration is loaded (in Docker setups, after step 8, inside a web or worker container):</p>
+<pre><code>docker compose exec web-api invenio rdm-records custom-fields init</code></pre>
+<p>This adds the new fields and leaves existing ones alone. Skip it and saving a record with an RAI field fails with a mapping error.</p>
+
+<h2 id="build">8. Build and restart</h2>
+<h3>Docker deployments</h3>
+<p>The site package and <code>invenio.cfg</code> are copied into the image at build time, so rebuild the image and recreate every container that runs Invenio code:</p>
+<pre><code>cd ~/your-instance
+docker build -t your-instance:latest .
+docker compose -f docker-compose.full.yml up -d --no-deps --force-recreate web-ui web-api worker
+docker compose -f docker-compose.full.yml exec frontend nginx -s reload</code></pre>
+<p>Adjust the service names to your compose file. The nginx reload matters because nginx keeps the old container IP addresses, which leads to 502 errors until it reloads. No <code>invenio webpack buildall</code> is needed: the Responsible AI sections use InvenioRDM's built-in text-area widget.</p>
+<h3>Local development (invenio-cli)</h3>
+<p>Reinstall the site package the way your instance normally does (for example <code>uv sync</code> or <code>pip install -e ./site</code>), run step 7, and restart <code>invenio-cli run</code>.</p>
+
+<h2 id="verify">9. Verify</h2>
+<p>Pick a published record that has a CSV file (<code>ID</code> below):</p>
+<pre><code>BASE=https://your-instance.example.org
+ID=abcd1-23456
+
+# Export menu targets (expect 200 and JSON-LD)
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' $BASE/records/$ID/export/croissant
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' $BASE/records/$ID/export/fair2
+
+# API content negotiation (expect 200, not 406)
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -H 'Accept: application/ld+json;profile="https://fair2.ai/spec"' $BASE/api/records/$ID
+
+# FAIR² markers
+curl -s $BASE/records/$ID/export/fair2 | python3 -c \
+  'import json,sys; d=json.load(sys.stdin); print(d["conformsTo"], d["fair2:access"], len(d.get("recordSet",[])))'</code></pre>
+<p>Also check that the record's <b>Export</b> dropdown lists "Croissant" and "FAIR²", and that the upload form shows the four "Responsible AI" sections.</p>
+<h3>Validate with the official tools (optional)</h3>
+<pre><code>pip install mlcroissant pyshacl
+curl -s $BASE/records/$ID/export/fair2 &gt; rec.fair2.json
+mlcroissant validate --jsonld rec.fair2.json            # Croissant loader
+git clone https://github.com/fair-squared/fair2-spec    # FAIR² SHACL shapes
+cat fair2-spec/shapes/turtle/*.ttl &gt; fair2-shapes.ttl
+pyshacl -s fair2-shapes.ttl -e fair2-spec/ontologies/fair2_ontology.ttl -i rdfs \
+        -df json-ld rec.fair2.json                     # expect "Conforms: True"</code></pre>
+<p><code>tests/test_fair2.py</code> runs the same SHACL check offline against five sample records (full, without a data article, restricted with embargo, signed-in only, plain-text methods). It runs inside the instance's Python environment:</p>
+<pre><code>SITE_PARENT=site SITE_PACKAGE=my_site FAIR2_SPEC=fair2-spec python tests/test_fair2.py</code></pre>
+<p>Expected result: every case <code>conforms=True</code> except <code>no_article</code>, which fails on <code>fair2:dataArticle</code> (see section 11).</p>
+
+<h2 id="mapping">10. How records are mapped</h2>
+<p>Everything comes from standard InvenioRDM fields plus the optional Responsible AI fields. Curators need no new fields.</p>
+<table>
+  <tr><th>FAIR² / Croissant property</th><th>Taken from</th></tr>
+  <tr><td><code>name</code>, <code>description</code>, <code>keywords</code>, <code>license</code>, <code>version</code>, dates, funding</td><td>The built-in schema.org export: title, description, subjects, rights, version, publication date, funding.</td></tr>
+  <tr><td><code>@id</code>, <code>identifier</code>, <code>citeAs</code></td><td>The DOI as a URL. Records without a DOI use the landing page URL.</td></tr>
+  <tr><td><code>distribution</code> (<code>FileObject</code>)</td><td>The record's files: name, download URL, size, MIME type and MD5 checksum.</td></tr>
+  <tr><td><code>recordSet</code> / <code>field</code></td><td>Detected from CSV/TSV (first 1 MB, up to 5,000 rows, at most 20 files) and Parquet (schema only). Results are cached by checksum. FAIR² requires a description for every column, so detected columns get a generated one: source file and detected type.</td></tr>
+  <tr><td><code>rai:*</code></td><td>The Responsible AI fields on the upload form. <code>rai:dataCollectionTimeframe</code> comes from dates of type "Collected".</td></tr>
+  <tr><td><code>creator</code>, <code>contributor</code>, <code>qualifiedAttribution</code></td><td>Creators (all get the CRO "author role", with their order kept in <code>position</code>) and contributors. Roles are mapped to CRO/CRediT, e.g. Data curator → CRediT Data curation; Supervisor → CRediT Supervision; Sponsor → CRediT Funding acquisition. Roles without an equivalent keep their InvenioRDM name. People without an ORCID or ROR get a local identifier.</td></tr>
+  <tr><td><code>methodSection</code> / <code>step</code></td><td>Each additional description of type "Methods" becomes a section. Headings, or paragraphs that are entirely bold, start a new step. Without headings, each paragraph or list item is a step.</td></tr>
+  <tr><td><code>dataArticle</code></td><td>The first related identifier with relation "Is described by", then "Is documented by", then "Is supplement to".</td></tr>
+  <tr><td><code>wasDerivedFrom</code></td><td>Related identifiers with relation "Is derived from".</td></tr>
+  <tr><td><code>fair2:access</code>, <code>accessRights</code></td><td>Public record and files → <b>L0</b> (open). Restricted, but marked as readable by every signed-in user (optional <code>FAIR2_SIGNED_IN_FIELD</code>, see below) → <b>L1</b> (registered). Any other restriction → <b>L2</b> (credentialed).</td></tr>
+  <tr><td><code>fair2:embargo</code></td><td>The embargo end date, for restricted records under embargo.</td></tr>
+  <tr><td><code>metadataVersion</code>, <code>metadataModified</code></td><td><code>1.0.&lt;revision&gt;</code> and the record's last-updated date, so the FAIR² document's version changes whenever the metadata does.</td></tr>
+</table>
+
+<h2 id="compliant">11. Making a record fully FAIR² compliant</h2>
+<p>FAIR² requires a <b>data article</b>: a paper that describes the dataset. InvenioRDM has no dedicated field for it. Without one, the export is still produced and still loads in Croissant tools, but FAIR² validation reports a missing <code>fair2:dataArticle</code>.</p>
+<ol class="steps">
+  <li>Under <b>Related works</b>, add the paper's DOI with relation <b>Is described by</b>.</li>
+  <li>Describe the methods as an additional description of type <b>Methods</b>. Use headings for steps.</li>
+  <li>Give contributors roles, and fill in the Responsible AI sections that apply.</li>
+  <li>For tabular data, upload comma-separated CSV with a header row, so columns are detected.</li>
+  <li>Use semantic versions (<code>1.0.0</code>, not <code>v1</code>): the Croissant validator warns about other formats.</li>
+</ol>
+
+<h2 id="rollback">12. Rollback</h2>
+<pre><code>cd ~/your-instance
+docker tag your-instance:pre-ml-exports your-instance:latest
+cp invenio.cfg.bak-YYYYMMDD-ml-exports invenio.cfg
+docker compose -f docker-compose.full.yml up -d --no-deps --force-recreate web-ui web-api worker
+docker compose -f docker-compose.full.yml exec frontend nginx -s reload</code></pre>
+<p>To remove only FAIR², delete the block between <code># --- FAIR² export</code> and <code># --- end FAIR² export ---</code> and rebuild. Values already saved in Responsible AI fields stay in the records' <code>custom_fields</code>; they are simply no longer shown.</p>
+
+
+<h2 id="trouble">13. Troubleshooting</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause and fix</th></tr>
+  <tr><td>App does not start; <code>ModuleNotFoundError: my_site</code></td><td>The configuration snippets still name the placeholder package. Run the <code>sed</code> from step 6.</td></tr>
+  <tr><td>API answers 406 for the profile Accept header</td><td>The serializer key lacks the space after <code>;</code>. See the note in step 6.</td></tr>
+  <tr><td>Export menu lacks "Croissant" or "FAIR²"</td><td>A later line in <code>invenio.cfg</code> reassigns <code>APP_RDM_RECORD_EXPORTERS</code>, or the containers run the old image. Move the blocks to the end, rebuild, recreate.</td></tr>
+  <tr><td>Saving a record with an RAI field fails with a mapping error</td><td>Run <code>invenio rdm-records custom-fields init</code> (step 7).</td></tr>
+  <tr><td>No <code>recordSet</code> in the export</td><td>The file is not CSV/TSV/Parquet, is a draft, or the viewer may not download it (restricted files are only read for users who are allowed to). For Parquet, <code>pyarrow</code> is missing. Cached results are reused per checksum, so replacing a file triggers new detection.</td></tr>
+  <tr><td>502 errors after restarting</td><td>nginx still points at old container IPs. Reload it.</td></tr>
+  <tr><td><code>mlcroissant</code> fails with <code>KeyError</code></td><td>A property in the document points back at the dataset's own <code>@id</code>. The exporter avoids that on purpose: <code>dataArchive</code> is left out because the record <em>is</em> the archive. Check local customisations for such self-references.</td></tr>
+</table>
+
+<h2 id="limits">14. Known limitations</h2>
+<ul>
+  <li><b>Spec drift:</b> FAIR² changes quickly (13 releases within about a year). The bundled context and <code>conformsTo</code> are pinned to v1.7.4. Updating means regenerating <code>fair2/context.py</code> from the new <code>context/vX.Y.Z.jsonld</code>, changing <code>FAIR2_SPEC_VERSION</code>, and re-running the tests.</li>
+  <li><b>Certification:</b> FAIR² certification and signed documents come from external certifiers and governance services. The repository cannot issue them.</li>
+  <li><b>Access tiers:</b> stock InvenioRDM has no "signed-in users only" level, so every restricted record maps to L2 unless <code>FAIR2_SIGNED_IN_FIELD</code> names a custom field that marks such records. Use constraints (<code>fair2:constraints</code>) and per-column governance are not generated.</li>
+  <li><b>Column detection:</b> reads only the first 1 MB of each CSV/TSV, splits CSV on commas only, and assigns types heuristically (integer, float, boolean, date, datetime, text).</li>
+  <li><b>Changelog, data portal, social media and spatial coverage</b> (optional FAIR² properties) are not generated.</li>
+</ul>
+</main>
+</div>
+</body>
+</html>
