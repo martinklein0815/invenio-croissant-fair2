@@ -37,6 +37,8 @@ SITE_PARENT=site/.. SITE_PACKAGE=my_site FAIR2_SPEC=fair2-spec python tests/test
 
 Expected result: every case conforms except `no_article`, because FAIR² requires a data article. Records provide one via a related identifier with relation "Is described by".
 
+`tests/test_data_article.py` checks that the data article is never a data card record (resource type `datacard`, set on the related identifier or found by looking up a record on the same site): `SITE_PARENT=site/.. SITE_PACKAGE=my_site python tests/test_data_article.py`.
+
 ## Examples
 
 `docs/example.croissant.json` and `docs/example.fair2.json` are exports of a fictional test dataset (creator: Josiah Carberry, the well-known fictional test researcher).

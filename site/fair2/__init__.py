@@ -304,8 +304,46 @@ def _related(md, relations):
     return out
 
 
+# Resource types that are never the data article, e.g. a Genesis data card
+# record linked with "Is described by".
+NOT_ARTICLE_TYPES = ("datacard",)
+_LOCAL_RECORD = re.compile(r"/records/([a-z0-9]{5}-[a-z0-9]{5})/?$")
+
+
+def _local_resource_type(url):
+    """Resource type id of the record on this site that url points at, else None.
+
+    Only used to leave such records out of dataArticle; never raises.
+    """
+    try:
+        from flask import current_app
+        from invenio_access.permissions import system_identity
+        from invenio_rdm_records.proxies import current_rdm_records_service
+
+        base = (current_app.config.get("SITE_UI_URL") or "").rstrip("/")
+        m = _LOCAL_RECORD.search(url or "")
+        if not base or not m or not url.startswith(base + "/records/"):
+            return None
+        rec = current_rdm_records_service.read(system_identity, m.group(1)).to_dict()
+        return ((rec.get("metadata") or {}).get("resource_type") or {}).get("id")
+    except Exception:  # noqa: BLE001 - a lookup problem must not break the export
+        return None
+
+
+def _is_not_article(rel, url):
+    if ((rel.get("resource_type") or {}).get("id") or "") in NOT_ARTICLE_TYPES:
+        return True
+    return _local_resource_type(url) in NOT_ARTICLE_TYPES
+
+
 def data_article(md):
-    found = _related(md, ARTICLE_RELATIONS)
+    found = []
+    for rel in md.get("related_identifiers") or []:
+        relation = (rel.get("relation_type") or {}).get("id")
+        if relation in ARTICLE_RELATIONS:
+            url = to_url(rel.get("identifier", ""), rel.get("scheme", ""), "https")
+            if url and not _is_not_article(rel, url):
+                found.append((relation, url))
     for relation in ARTICLE_RELATIONS:
         for rel, url in found:
             if rel == relation:
