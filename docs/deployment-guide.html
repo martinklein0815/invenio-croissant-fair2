@@ -94,6 +94,7 @@
   <tr><td><b>Responsible AI fields</b></td><td>19 optional text fields in four "Responsible AI" sections of the upload form, one per Croissant RAI 1.0 property. They are exported as <code>rai:*</code>.</td><td>Croissant export</td></tr>
   <tr><td><b>FAIR² export</b></td><td>A "FAIR²" Export entry and API format. It adds the FAIR² vocabulary to the Croissant document: methods, contributor roles (CRO / CRediT), data article, provenance, access tier and embargo.</td><td>Croissant export and RAI fields</td></tr>
 </table>
+<div class="note"><p>A fourth, optional part, the <b>Genesis data card</b> export (<code>site/datacard</code>, <code>config/4-datacard.cfg</code>), is described in its own guide: <code>docs/genesis-datacard.md</code> in the repository. It needs the Croissant export and uses the RAI fields, but not FAIR².</p></div>
 <p>After deployment, every published record offers these URLs:</p>
 <table>
   <tr><th>Format</th><th>Export URL</th><th>API (Accept header on <code>/api/records/&lt;id&gt;</code>)</th></tr>

@@ -3,3 +3,5 @@ __pycache__/
 *.fair2.json
 !docs/*.fair2.json
 fair2-spec/
+*.datacard.md
+!docs/*.datacard.md
